@@ -1,0 +1,33 @@
+@model ReviewFormViewModel
+@{ ViewData["Title"] = "Новый отзыв"; }
+
+<h1>Новый отзыв</h1>
+
+<form method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="ProductId" class="form-label"></label>
+        @Html.DropDownListFor(m => m.ProductId, ViewBag.Products as SelectList, "— выберите товар —", new { @class = "form-select" })
+        <span asp-validation-for="ProductId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="UserId" class="form-label"></label>
+        @Html.DropDownListFor(m => m.UserId, ViewBag.Users as SelectList, "— выберите пользователя —", new { @class = "form-select" })
+        <span asp-validation-for="UserId" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Rating" class="form-label"></label>
+        <input asp-for="Rating" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="Rating" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Comment" class="form-label"></label>
+        <textarea asp-for="Comment" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>

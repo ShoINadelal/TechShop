@@ -1,0 +1,50 @@
+@model IEnumerable<Product>
+@{ ViewData["Title"] = "Товары"; }
+
+<h1>Товары</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Поиск по названию" /></div>
+    <div class="col-md-3">@Html.DropDownList("categoryId", ViewBag.Categories as SelectList, "— все категории —", new { @class = "form-select" })</div>
+    <div class="col-md-2"><input name="minPrice" value="@ViewBag.MinPrice" type="number" step="0.01" class="form-control" placeholder="Цена от" /></div>
+    <div class="col-md-2"><input name="maxPrice" value="@ViewBag.MaxPrice" type="number" step="0.01" class="form-control" placeholder="Цена до" /></div>
+    <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-primary flex-fill">Найти</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Сброс</a>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between mb-2">
+    <span class="text-muted">Найдено: @Model.Count()</span>
+    <a asp-action="Create" class="btn btn-success">+ Добавить товар</a>
+</div>
+
+<table class="table table-striped table-hover align-middle">
+    <thead><tr>
+        <th>ID</th><th>SKU</th><th>Название</th><th>Категория</th><th>Бренд</th>
+        <th class="text-end">Цена</th><th></th>
+    </tr></thead>
+    <tbody>
+    @foreach (var product in Model)
+    {
+        <tr>
+            <td>@product.Id</td>
+            <td><code>@product.Sku</code></td>
+            <td>@product.Name</td>
+            <td>@product.Category?.Name</td>
+            <td>@product.Brand?.Name</td>
+            <td class="text-end">@product.Price.ToString("N0") ₽</td>
+            <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-info">Детали</a>
+                <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-sm btn-warning">Изм.</a>
+                <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-sm btn-danger">Удалить</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Товары не найдены.</div>
+}

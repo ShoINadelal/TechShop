@@ -1,0 +1,33 @@
+@model IEnumerable<Category>
+@{ ViewData["Title"] = "Категории"; }
+
+<h1>Категории</h1>
+
+<div class="d-flex justify-content-between mb-2">
+    <span class="text-muted">Всего: @Model.Count()</span>
+    <a asp-action="Create" class="btn btn-success">+ Добавить категорию</a>
+</div>
+
+<table class="table table-striped table-hover align-middle">
+    <thead><tr>
+        <th>ID</th><th>Название</th><th>Родитель</th><th>Подкатегорий</th><th></th>
+    </tr></thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Id</td>
+            <td>@c.Name</td>
+            <td>@(c.Parent?.Name ?? "—")</td>
+            <td>@c.InverseParent.Count</td>
+            <td class="text-nowrap">
+                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-warning">Изм.</a>
+                <form method="post" asp-action="Delete" asp-route-id="@c.Id" class="d-inline"
+                      onsubmit="return confirm('Удалить категорию «@c.Name»?');">
+                    <button class="btn btn-sm btn-danger">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

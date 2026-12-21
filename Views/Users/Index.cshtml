@@ -1,0 +1,35 @@
+@model IEnumerable<User>
+@{ ViewData["Title"] = "Пользователи"; }
+
+<h1>Пользователи</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Имя или email" /></div>
+    <div class="col-md-2"><button class="btn btn-primary">Найти</button></div>
+    <div class="col-md-6 text-end"><a asp-action="Create" class="btn btn-success">+ Добавить</a></div>
+</form>
+
+<table class="table table-striped table-hover align-middle">
+    <thead><tr>
+        <th>ID</th><th>Email</th><th>ФИО</th><th>Телефон</th><th>Роль</th><th></th>
+    </tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Id</td>
+            <td>@u.Email</td>
+            <td>@u.FullName</td>
+            <td>@(u.Phone ?? "—")</td>
+            <td><span class="badge bg-info">@u.Role?.Name</span></td>
+            <td class="text-nowrap">
+                <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-warning">Изм.</a>
+                <form method="post" asp-action="Delete" asp-route-id="@u.Id" class="d-inline"
+                      onsubmit="return confirm('Удалить пользователя «@u.FullName»?');">
+                    <button class="btn btn-sm btn-danger">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

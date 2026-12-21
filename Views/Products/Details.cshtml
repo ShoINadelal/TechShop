@@ -1,0 +1,17 @@
+@model Product
+@{ ViewData["Title"] = Model.Name; }
+
+<h1>@Model.Name</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">SKU</dt><dd class="col-sm-9"><code>@Model.Sku</code></dd>
+    <dt class="col-sm-3">Категория</dt><dd class="col-sm-9">@Model.Category?.Name</dd>
+    <dt class="col-sm-3">Бренд</dt><dd class="col-sm-9">@Model.Brand?.Name</dd>
+    <dt class="col-sm-3">Поставщик</dt><dd class="col-sm-9">@(Model.Supplier?.Name ?? "—")</dd>
+    <dt class="col-sm-3">Цена</dt><dd class="col-sm-9">@Model.Price.ToString("N0") ₽</dd>
+    <dt class="col-sm-3">Создан</dt><dd class="col-sm-9">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Описание</dt><dd class="col-sm-9">@(Model.Description ?? "—")</dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">← К списку</a>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Изменить</a>

@@ -1,0 +1,24 @@
+@model CategoryFormViewModel
+@{ ViewData["Title"] = "Редактирование категории"; }
+
+<h1>Редактирование категории</h1>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="row g-3">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ParentId" class="form-label"></label>
+        @Html.DropDownListFor(m => m.ParentId, ViewBag.Parents as SelectList, "— нет —", new { @class = "form-select" })
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>

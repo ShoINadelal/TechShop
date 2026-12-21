@@ -1,0 +1,37 @@
+@model UserFormViewModel
+@{ ViewData["Title"] = "Редактирование пользователя"; }
+
+<h1>Редактирование пользователя</h1>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="row g-3">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="RoleId" class="form-label"></label>
+        @Html.DropDownListFor(m => m.RoleId, ViewBag.Roles as SelectList, new { @class = "form-select" })
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="PasswordHash" class="form-label"></label>
+        <input asp-for="PasswordHash" class="form-control" />
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>

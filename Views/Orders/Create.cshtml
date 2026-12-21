@@ -1,0 +1,60 @@
+@model OrderFormViewModel
+@{ ViewData["Title"] = "Новый заказ"; }
+
+<h1>Оформить заказ</h1>
+
+<form method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="UserId" class="form-label"></label>
+        @Html.DropDownListFor(m => m.UserId, ViewBag.Users as SelectList, "— выберите клиента —", new { @class = "form-select" })
+        <span asp-validation-for="UserId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="AddressId" class="form-label"></label>
+        @Html.DropDownListFor(m => m.AddressId, ViewBag.Addresses as SelectList, "— выберите адрес —", new { @class = "form-select" })
+        <span asp-validation-for="AddressId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <h5>Позиции</h5>
+        <table class="table" id="itemsTable">
+            <thead><tr>
+                <th>Товар</th><th style="width:150px">Количество</th><th style="width:50px"></th>
+            </tr></thead>
+            <tbody>
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                <tr>
+                    <td>@Html.DropDownListFor(m => m.Items[i].ProductId, ViewBag.Products as SelectList, new { @class = "form-select" })</td>
+                    <td><input asp-for="Items[i].Quantity" type="number" min="1" class="form-control" /></td>
+                    <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">×</button></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-outline-primary" onclick="addRow()">+ Позиция</button>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Оформить</button>
+        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+    function addRow() {
+        const tbody = document.querySelector('#itemsTable tbody');
+        const idx = tbody.children.length;
+        const opts = `@Html.Raw(string.Join("", ((SelectList)ViewBag.Products).Select(p => $"<option value='{p.Value}'>{p.Text}</option>")))`;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><select name="Items[${idx}].ProductId" class="form-select">${opts}</select></td>
+            <td><input name="Items[${idx}].Quantity" type="number" min="1" value="1" class="form-control" /></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">×</button></td>`;
+        tbody.appendChild(row);
+    }
+</script>
+}

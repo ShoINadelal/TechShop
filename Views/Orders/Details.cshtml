@@ -1,0 +1,44 @@
+@model Order
+@{ ViewData["Title"] = "Заказ №" + Model.Id; }
+
+<h1>Заказ №@Model.Id</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Клиент</dt>
+    <dd class="col-sm-9">@Model.User?.FullName</dd>
+
+    <dt class="col-sm-3">Адрес доставки</dt>
+    <dd class="col-sm-9">
+        @Model.Address?.City, @Model.Address?.Street, д. @Model.Address?.Building@(Model.Address?.Apartment != null ? ", кв. " + Model.Address.Apartment : "")
+    </dd>
+
+    <dt class="col-sm-3">Статус</dt>
+    <dd class="col-sm-9"><span class="badge bg-secondary">@Model.Status</span></dd>
+
+    <dt class="col-sm-3">Сумма</dt>
+    <dd class="col-sm-9"><b>@Model.TotalAmount.ToString("N0") ₽</b></dd>
+
+    <dt class="col-sm-3">Создан</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+</dl>
+
+<h4>Позиции заказа</h4>
+<table class="table">
+    <thead><tr>
+        <th>Товар</th><th class="text-end">Кол-во</th>
+        <th class="text-end">Цена</th><th class="text-end">Сумма</th>
+    </tr></thead>
+    <tbody>
+    @foreach (var item in Model.OrderItems)
+    {
+        <tr>
+            <td>@item.Product?.Name</td>
+            <td class="text-end">@item.Quantity</td>
+            <td class="text-end">@item.UnitPrice.ToString("N0") ₽</td>
+            <td class="text-end">@((item.Quantity * item.UnitPrice).ToString("N0")) ₽</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">← К списку заказов</a>

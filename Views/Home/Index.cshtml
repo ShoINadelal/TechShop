@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<h1 class="mb-4">Панель управления TechShop</h1>
+
+<div class="row g-3">
+    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="display-6">@ViewBag.ProductsCount</div><div class="text-muted small">Товаров</div>
+    </div></div></div>
+    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="display-6">@ViewBag.CategoriesCount</div><div class="text-muted small">Категорий</div>
+    </div></div></div>
+    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="display-6">@ViewBag.UsersCount</div><div class="text-muted small">Пользователей</div>
+    </div></div></div>
+    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="display-6">@ViewBag.OrdersCount</div><div class="text-muted small">Заказов</div>
+    </div></div></div>
+    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
+        <div class="display-6">@ViewBag.ReviewsCount</div><div class="text-muted small">Отзывов</div>
+    </div></div></div>
+</div>
+
+<div class="mt-4">
+    <h4>Быстрые действия</h4>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Products" asp-action="Create" class="btn btn-outline-primary">+ Товар</a>
+        <a asp-controller="Categories" asp-action="Create" class="btn btn-outline-primary">+ Категория</a>
+        <a asp-controller="Users" asp-action="Create" class="btn btn-outline-primary">+ Пользователь</a>
+        <a asp-controller="Orders" asp-action="Create" class="btn btn-outline-success">+ Заказ</a>
+        <a asp-controller="Reviews" asp-action="Create" class="btn btn-outline-primary">+ Отзыв</a>
+    </div>
+</div>
