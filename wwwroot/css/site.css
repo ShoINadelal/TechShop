@@ -283,3 +283,287 @@ body {
   max-width: 820px;
   border-radius: 1rem;
 }
+
+/* Welcome page */
+.welcome-hero {
+  padding: 2.5rem;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at top right, rgba(13, 110, 253, 0.14), transparent 45%),
+    linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+  border: 1px solid #dbe7f7;
+}
+
+.welcome-hero h1 {
+  letter-spacing: -0.02em;
+}
+
+.welcome-panel {
+  border-radius: 1.15rem;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.welcome-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #0d6efd;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.welcome-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.welcome-list li {
+  position: relative;
+  padding-left: 1.6rem;
+  color: #475569;
+  font-size: 0.925rem;
+}
+
+.welcome-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #198754;
+  font-weight: 700;
+}
+
+.welcome-feature-card {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 0.35rem 1.1rem rgba(15, 23, 42, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.welcome-feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.6rem 1.4rem rgba(15, 23, 42, 0.1);
+}
+
+.welcome-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.85rem;
+  background: #eef4ff;
+  font-size: 1.35rem;
+}
+
+@media (max-width: 767.98px) {
+  .welcome-hero {
+    padding: 1.5rem;
+    border-radius: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-feature-card {
+    transition: none;
+  }
+
+  .welcome-feature-card:hover {
+    transform: none;
+  }
+}
+
+/* Header */
+.app-header {
+  z-index: 1030;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e2eaf5;
+  box-shadow: 0 0.35rem 1rem rgba(15, 23, 42, 0.05);
+}
+
+.app-navbar {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #0f172a;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.app-brand:hover,
+.app-brand:focus {
+  color: #0f172a;
+}
+
+.app-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #0d6efd 0%, #3b82f6 100%);
+  box-shadow: 0 0.35rem 0.9rem rgba(13, 110, 253, 0.3);
+  font-size: 1.15rem;
+}
+
+.app-brand-text span {
+  color: #0d6efd;
+}
+
+.app-nav {
+  gap: 0.2rem;
+}
+
+.app-nav-link {
+  padding: 0.45rem 0.95rem !important;
+  border-radius: 0.7rem;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-nav-link:hover {
+  background: #eef4ff;
+  color: #0d6efd;
+}
+
+.app-nav-link.active {
+  background: #e7f0ff;
+  color: #0b5ed7;
+}
+
+.app-toggler {
+  border: 1px solid #dbe3ee;
+  border-radius: 0.65rem;
+  padding: 0.35rem 0.55rem;
+}
+
+.app-toggler:focus {
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+}
+
+.app-toggler .navbar-toggler-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23334155' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.app-user-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.4rem;
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #1e293b;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-user-toggle:hover,
+.app-user-toggle:focus {
+  border-color: #b9d1f6;
+  color: #1e293b;
+  box-shadow: 0 0.25rem 0.75rem rgba(15, 23, 42, 0.08);
+}
+
+.app-user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d6efd 0%, #3b82f6 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.app-user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  max-width: 13rem;
+}
+
+.app-user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.app-user-menu {
+  min-width: 15rem;
+  margin-top: 0.5rem !important;
+  padding: 0.4rem;
+  border: 1px solid #e2eaf5;
+  border-radius: 0.9rem;
+  box-shadow: 0 0.75rem 1.75rem rgba(15, 23, 42, 0.12);
+}
+
+.app-user-menu-head {
+  padding: 0.5rem 0.75rem 0.35rem;
+}
+
+.app-user-menu .dropdown-item {
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.925rem;
+}
+
+.app-user-menu .dropdown-item:hover,
+.app-user-menu .dropdown-item:focus {
+  background: #eef4ff;
+}
+
+.app-auth-actions .btn {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+@media (max-width: 991.98px) {
+  .app-user {
+    width: 100%;
+  }
+
+  .app-user-toggle {
+    width: 100%;
+    border-radius: 0.9rem;
+  }
+
+  .app-user-info {
+    flex: 1;
+    max-width: none;
+  }
+
+  .app-user-menu {
+    width: 100%;
+    margin-top: 0.35rem !important;
+  }
+}

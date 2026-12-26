@@ -8,25 +8,112 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" asp-controller="Home" asp-action="Index">🛒 TechShop</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Товары</a></li>
-                <li class="nav-item"><a class="nav-link" asp-controller="Categories" asp-action="Index">Категории</a></li>
-                <li class="nav-item"><a class="nav-link" asp-controller="Users" asp-action="Index">Пользователи</a></li>
-                <li class="nav-item"><a class="nav-link" asp-controller="Orders" asp-action="Index">Заказы</a></li>
-                <li class="nav-item"><a class="nav-link" asp-controller="Reviews" asp-action="Index">Отзывы</a></li>
-            </ul>
-        </div>
-    </div>
-</nav>
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isManager = User.IsInRole(AppRoles.Manager);
+    var isStaff = isAdmin || isManager;
+    var canViewOrders = isStaff || User.IsInRole(AppRoles.Courier) || User.IsInRole(AppRoles.Accountant);
+    var displayName = User.FindFirstValue(ClaimTypes.Name) ?? User.Identity?.Name ?? string.Empty;
+    var email = User.FindFirstValue(ClaimTypes.Email);
+    var avatarLetter = displayName.Trim().Length > 0 ? displayName.Trim()[0].ToString().ToUpperInvariant() : "?";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    bool IsActive(string controller) => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+}
+<header class="app-header sticky-top">
+    <nav class="navbar navbar-expand-lg app-navbar" aria-label="Основная навигация">
+        <div class="container">
+            <a class="navbar-brand app-brand" asp-controller="Home" asp-action="Index">
+                <span class="app-brand-icon" aria-hidden="true">🛒</span>
+                <span class="app-brand-text">Tech<span>Shop</span></span>
+            </a>
 
-<div class="container">
+            <button class="navbar-toggler app-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Открыть меню">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav app-nav mx-lg-auto my-3 my-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link app-nav-link @(IsActive("Products") ? "active" : null)"
+                           aria-current="@(IsActive("Products") ? "page" : null)"
+                           asp-controller="Products" asp-action="Index">Каталог</a>
+                    </li>
+                    @if (isStaff)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link @(IsActive("Categories") ? "active" : null)"
+                               aria-current="@(IsActive("Categories") ? "page" : null)"
+                               asp-controller="Categories" asp-action="Index">Категории</a>
+                        </li>
+                    }
+                    @if (canViewOrders)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link @(IsActive("Orders") ? "active" : null)"
+                               aria-current="@(IsActive("Orders") ? "page" : null)"
+                               asp-controller="Orders" asp-action="Index">Заказы</a>
+                        </li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link app-nav-link @(IsActive("Reviews") ? "active" : null)"
+                           aria-current="@(IsActive("Reviews") ? "page" : null)"
+                           asp-controller="Reviews" asp-action="Index">Отзывы</a>
+                    </li>
+                    @if (isAdmin)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link app-nav-link @(IsActive("Users") ? "active" : null)"
+                               aria-current="@(IsActive("Users") ? "page" : null)"
+                               asp-controller="Users" asp-action="Index">Пользователи</a>
+                        </li>
+                    }
+                </ul>
+
+                @if (isAuthenticated)
+                {
+                    <div class="dropdown app-user mt-3 mt-lg-0">
+                        <a class="app-user-toggle dropdown-toggle" href="#" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="app-user-avatar" aria-hidden="true">@avatarLetter</span>
+                            <span class="app-user-info">
+                                <span class="app-user-name">@displayName</span>
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end app-user-menu">
+                            <li class="app-user-menu-head">
+                                <div class="fw-semibold text-truncate">@displayName</div>
+                                @if (!string.IsNullOrWhiteSpace(email))
+                                {
+                                    <div class="small text-muted text-truncate">@email</div>
+                                }
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">Личный кабинет</a></li>
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Сменить пароль</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" asp-controller="Account" asp-action="Logout">
+                                    <button type="submit" class="dropdown-item text-danger">Выйти</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <div class="app-auth-actions d-flex flex-wrap gap-2 py-2 py-lg-0 mt-2 mt-lg-0">
+                        <a class="btn btn-outline-primary btn-sm px-3" asp-controller="Account" asp-action="Login">Войти</a>
+                        <a class="btn btn-primary btn-sm px-3" asp-controller="Account" asp-action="Register">Регистрация</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </nav>
+</header>
+
+<div class="container pt-4">
     @if (TempData["Success"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show">

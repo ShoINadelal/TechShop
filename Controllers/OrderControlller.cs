@@ -1,17 +1,18 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TechShop.Data;
 using TechShop.Models;
+using TechShop.Security;
 using TechShop.ViewModels.Orders;
 
 namespace TechShop.Controllers;
 
-public class OrdersController : Controller
+[Authorize(Roles = AppRoles.Staff)]
+public class OrdersController(TechShopContext context) : Controller
 {
-    private readonly TechShopContext _context;
-
-    public OrdersController(TechShopContext context) => _context = context;
+    private readonly TechShopContext _context = context;
 
     public async Task<IActionResult> Index(string? search, string? status)
     {
@@ -172,6 +173,7 @@ public class OrdersController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     public async Task<IActionResult> Create()
     {
         await PopulateSelectListsAsync();
@@ -179,6 +181,7 @@ public class OrdersController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(OrderFormViewModel model)
     {
@@ -248,6 +251,7 @@ public class OrdersController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {

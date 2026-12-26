@@ -12,6 +12,8 @@
         var full = Math.Clamp((int)Math.Round(rating, MidpointRounding.AwayFromZero), 0, 5);
         return new string('★', full) + new string('☆', 5 - full);
     }
+
+    var canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager);
 }
 
 <div class="mb-3">
@@ -111,9 +113,15 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-warning">Редактировать</a>
+            @if (canManage)
+            {
+                <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-warning">Редактировать</a>
+            }
             <a asp-action="Index" class="btn btn-secondary">← К списку</a>
-            <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-outline-danger">Удалить</a>
+            @if (canManage)
+            {
+                <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-outline-danger">Удалить</a>
+            }
         </div>
     </div>
 </div>

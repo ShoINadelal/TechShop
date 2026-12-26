@@ -37,6 +37,7 @@
     var brandName = Model.Brands.FirstOrDefault(b => b.Id == Model.BrandId)?.Name;
     var supplierName = Model.Suppliers.FirstOrDefault(s => s.Id == Model.SupplierId)?.Name;
     var totalCatalogCount = Model.Categories.Where(c => c.Depth == 0).Sum(c => c.ProductCount);
+    var canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager);
 }
 
 <nav aria-label="breadcrumb">
@@ -51,7 +52,10 @@
         <h1 class="mb-1">Каталог товаров</h1>
         <div class="text-muted">Подберите технику по категории, бренду, цене и наличию</div>
     </div>
-    <a asp-action="Create" class="btn btn-success">+ Добавить товар</a>
+    @if (canManage)
+    {
+        <a asp-action="Create" class="btn btn-success">+ Добавить товар</a>
+    }
 </div>
 
 <form method="get" asp-action="Index" class="catalog-search card border-0 shadow-sm mb-3">
@@ -341,13 +345,16 @@
                                     </div>
                                     <div class="d-flex gap-2">
                                         <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary btn-sm flex-fill">Подробнее</a>
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm"
-                                           title="Редактировать товар" aria-label="Редактировать @item.Name">✎</a>
-                                        <form method="post" asp-action="Delete" asp-route-id="@item.Id" class="d-inline"
-                                              onsubmit="return confirm('Удалить выбранный товар из каталога?');">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm"
-                                                    title="Удалить товар" aria-label="Удалить @item.Name">🗑</button>
-                                        </form>
+                                        @if (canManage)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm"
+                                               title="Редактировать товар" aria-label="Редактировать @item.Name">✎</a>
+                                            <form method="post" asp-action="Delete" asp-route-id="@item.Id" class="d-inline"
+                                                  onsubmit="return confirm('Удалить выбранный товар из каталога?');">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                        title="Удалить товар" aria-label="Удалить @item.Name">🗑</button>
+                                            </form>
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -410,7 +417,7 @@
                 <div class="display-6 mb-2" aria-hidden="true">🔍</div>
                 <div class="fs-4 mb-2">Товары не найдены</div>
                 <p class="text-muted mb-3">
-                    @(Model.HasFilters
+                    @(Model.HasFilters || !canManage
                         ? "Попробуйте изменить условия поиска или сбросить фильтры."
                         : "Добавьте первый товар, чтобы он появился в каталоге.")
                 </p>
@@ -418,7 +425,7 @@
                 {
                     <div><a asp-action="Index" class="btn btn-outline-secondary">Сбросить фильтры</a></div>
                 }
-                else
+                else if (canManage)
                 {
                     <div><a asp-action="Create" class="btn btn-success">+ Добавить товар</a></div>
                 }

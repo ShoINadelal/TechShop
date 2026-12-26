@@ -8,17 +8,17 @@ INSERT INTO roles (name) VALUES
 ('Курьер'),
 ('Бухгалтер');
 
--- Пользователи (хеши паролей — демонстрационные заглушки)
+-- Пользователи (демонстрационный пароль для всех: TechShop123!)
 INSERT INTO users (role_id, email, full_name, password_hash, phone, created_at)
 SELECT r.id, v.email, v.full_name, v.password_hash, v.phone, LOCALTIMESTAMP - v.created_ago
 FROM (VALUES
-    ('Администратор', 'admin@techshop.ru', 'Администратор TechShop', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+7 900 000-00-01', INTERVAL '90 days'),
-    ('Менеджер', 'manager@techshop.ru', 'Иванов Сергей Петрович', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+7 900 000-00-02', INTERVAL '85 days'),
-    ('Клиент', 'anna.client@example.com', 'Смирнова Анна Игоревна', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+7 900 111-11-11', INTERVAL '80 days'),
-    ('Клиент', 'dmitry.client@example.com', 'Кузнецов Дмитрий Олегович', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+7 900 222-22-22', INTERVAL '75 days'),
-    ('Клиент', 'elena.client@example.com', 'Попова Елена Сергеевна', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+7 900 333-33-33', INTERVAL '70 days'),
-    ('Курьер', 'courier@techshop.ru', 'Орлов Павел Николаевич', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+7 900 444-44-44', INTERVAL '65 days'),
-    ('Бухгалтер', 'accountant@techshop.ru', 'Фёдорова Мария Александровна', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+7 900 555-55-55', INTERVAL '60 days')
+    ('Администратор', 'admin@techshop.ru', 'Администратор TechShop', 'AQAAAAEAAYagAAAAEAMAm/D5bDdT/cYUmQ7LTljFDiWoltU9WX4Q0w9Fy42/gtiNqhNtkRyGE86IA5Sljg==', '+7 900 000-00-01', INTERVAL '90 days'),
+    ('Менеджер', 'manager@techshop.ru', 'Иванов Сергей Петрович', 'AQAAAAEAAYagAAAAEAMAm/D5bDdT/cYUmQ7LTljFDiWoltU9WX4Q0w9Fy42/gtiNqhNtkRyGE86IA5Sljg==', '+7 900 000-00-02', INTERVAL '85 days'),
+    ('Клиент', 'anna.client@example.com', 'Смирнова Анна Игоревна', 'AQAAAAEAAYagAAAAEAMAm/D5bDdT/cYUmQ7LTljFDiWoltU9WX4Q0w9Fy42/gtiNqhNtkRyGE86IA5Sljg==', '+7 900 111-11-11', INTERVAL '80 days'),
+    ('Клиент', 'dmitry.client@example.com', 'Кузнецов Дмитрий Олегович', 'AQAAAAEAAYagAAAAEAMAm/D5bDdT/cYUmQ7LTljFDiWoltU9WX4Q0w9Fy42/gtiNqhNtkRyGE86IA5Sljg==', '+7 900 222-22-22', INTERVAL '75 days'),
+    ('Клиент', 'elena.client@example.com', 'Попова Елена Сергеевна', 'AQAAAAEAAYagAAAAEAMAm/D5bDdT/cYUmQ7LTljFDiWoltU9WX4Q0w9Fy42/gtiNqhNtkRyGE86IA5Sljg==', '+7 900 333-33-33', INTERVAL '70 days'),
+    ('Курьер', 'courier@techshop.ru', 'Орлов Павел Николаевич', 'AQAAAAEAAYagAAAAEAMAm/D5bDdT/cYUmQ7LTljFDiWoltU9WX4Q0w9Fy42/gtiNqhNtkRyGE86IA5Sljg==', '+7 900 444-44-44', INTERVAL '65 days'),
+    ('Бухгалтер', 'accountant@techshop.ru', 'Фёдорова Мария Александровна', 'AQAAAAEAAYagAAAAEAMAm/D5bDdT/cYUmQ7LTljFDiWoltU9WX4Q0w9Fy42/gtiNqhNtkRyGE86IA5Sljg==', '+7 900 555-55-55', INTERVAL '60 days')
 ) AS v(role_name, email, full_name, password_hash, phone, created_ago)
 JOIN roles r ON r.name = v.role_name;
 

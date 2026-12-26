@@ -4,11 +4,9 @@ using TechShop.Data;
 
 namespace TechShop.Controllers;
 
-public class HomeController : Controller
+public class HomeController(TechShopContext context) : Controller
 {
-    private readonly TechShopContext _context;
-
-    public HomeController(TechShopContext context) => _context = context;
+    private readonly TechShopContext _context = context;
 
     public async Task<IActionResult> Index()
     {

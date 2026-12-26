@@ -1,15 +1,21 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TechShop.Data;
 using TechShop.Models;
+using TechShop.Security;
 using TechShop.ViewModels.Users;
 
 namespace TechShop.Controllers;
 
-public class UsersController(TechShopContext context) : Controller
+[Authorize(Roles = AppRoles.Admin)]
+public class UsersController(TechShopContext context, IPasswordHasher<User> passwordHasher) : Controller
 {
     private readonly TechShopContext _context = context;
+    private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
 
     public async Task<IActionResult> Index(string? search)
     {
@@ -35,6 +41,9 @@ public class UsersController(TechShopContext context) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(UserFormViewModel model)
     {
+        if (string.IsNullOrWhiteSpace(model.Password))
+            ModelState.AddModelError(nameof(model.Password), "Введите пароль");
+
         if (!ModelState.IsValid)
         {
             await PopulateRolesAsync(model.RoleId);
@@ -46,10 +55,11 @@ public class UsersController(TechShopContext context) : Controller
             RoleId = model.RoleId,
             Email = model.Email.Trim().ToLowerInvariant(),
             FullName = model.FullName.Trim(),
-            Phone = model.Phone,
-            PasswordHash = model.PasswordHash,
+            Phone = string.IsNullOrWhiteSpace(model.Phone) ? null : model.Phone.Trim(),
+            PasswordHash = string.Empty,
             CreatedAt = DateTime.Now
         };
+        user.PasswordHash = _passwordHasher.HashPassword(user, model.Password!);
 
         try
         {
@@ -79,8 +89,7 @@ public class UsersController(TechShopContext context) : Controller
             RoleId = user.RoleId,
             Email = user.Email,
             FullName = user.FullName,
-            Phone = user.Phone,
-            PasswordHash = user.PasswordHash
+            Phone = user.Phone
         });
     }
 
@@ -93,8 +102,23 @@ public class UsersController(TechShopContext context) : Controller
         var user = await _context.Users.FindAsync(id);
         if (user == null) return NotFound();
 
+        if (string.IsNullOrWhiteSpace(model.Password))
+        {
+            model.Password = null;
+            model.PasswordConfirm = null;
+            ModelState.Remove(nameof(model.Password));
+            ModelState.Remove(nameof(model.PasswordConfirm));
+        }
+
         if (!ModelState.IsValid)
         {
+            await PopulateRolesAsync(model.RoleId);
+            return View(model);
+        }
+
+        if (user.Id == GetCurrentUserId() && user.RoleId != model.RoleId)
+        {
+            ModelState.AddModelError(nameof(model.RoleId), "Нельзя изменить роль собственной учётной записи");
             await PopulateRolesAsync(model.RoleId);
             return View(model);
         }
@@ -102,7 +126,10 @@ public class UsersController(TechShopContext context) : Controller
         user.RoleId = model.RoleId;
         user.Email = model.Email.Trim().ToLowerInvariant();
         user.FullName = model.FullName.Trim();
-        user.Phone = model.Phone;
+        user.Phone = string.IsNullOrWhiteSpace(model.Phone) ? null : model.Phone.Trim();
+
+        if (!string.IsNullOrWhiteSpace(model.Password))
+            user.PasswordHash = _passwordHasher.HashPassword(user, model.Password);
 
         try
         {
@@ -125,6 +152,12 @@ public class UsersController(TechShopContext context) : Controller
         var user = await _context.Users.FindAsync(id);
         if (user == null) return NotFound();
 
+        if (user.Id == GetCurrentUserId())
+        {
+            TempData["Error"] = "Нельзя удалить собственную учётную запись";
+            return RedirectToAction(nameof(Index));
+        }
+
         try
         {
             _context.Users.Remove(user);
@@ -138,6 +171,9 @@ public class UsersController(TechShopContext context) : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    private int GetCurrentUserId() =>
+        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
     private async Task PopulateRolesAsync(int? selectedId = null)
     {

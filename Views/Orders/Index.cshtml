@@ -1,12 +1,18 @@
 @model OrdersIndexViewModel
-@{ ViewData["Title"] = "Заказы"; }
+@{
+    ViewData["Title"] = "Заказы";
+    var canManageOrders = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager);
+}
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h1 class="mb-1">Заказы</h1>
         <div class="text-muted small">Сводная информация по всем заказам магазина</div>
     </div>
-    <a asp-action="Create" class="btn btn-success">+ Оформить заказ</a>
+    @if (canManageOrders)
+    {
+        <a asp-action="Create" class="btn btn-success">+ Оформить заказ</a>
+    }
 </div>
 
 <div class="row g-3 mb-4">
@@ -149,10 +155,13 @@
                     </td>
                     <td class="text-end text-nowrap">
                         <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Открыть</a>
-                        <form method="post" asp-action="Delete" asp-route-id="@o.Id" class="d-inline"
-                              onsubmit="return confirm('Удалить заказ №@o.Id?');">
-                            <button class="btn btn-sm btn-outline-danger" title="Удалить заказ">✕</button>
-                        </form>
+                        @if (canManageOrders)
+                        {
+                            <form method="post" asp-action="Delete" asp-route-id="@o.Id" class="d-inline"
+                                  onsubmit="return confirm('Удалить заказ №@o.Id?');">
+                                <button class="btn btn-sm btn-outline-danger" title="Удалить заказ">✕</button>
+                            </form>
+                        }
                     </td>
                 </tr>
             }
@@ -173,7 +182,7 @@
             {
                 <a asp-action="Index" class="btn btn-outline-secondary">Сбросить фильтры</a>
             }
-            else
+            else if (canManageOrders)
             {
                 <a asp-action="Create" class="btn btn-success">+ Оформить заказ</a>
             }

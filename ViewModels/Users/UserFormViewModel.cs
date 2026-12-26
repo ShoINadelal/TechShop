@@ -39,15 +39,24 @@ public class UserFormViewModel
     /// <summary>
     /// Контактный телефон пользователя.
     /// </summary>
-    [Phone]
+    [Phone(ErrorMessage = "Некорректный номер телефона")]
     [StringLength(20)]
     [Display(Name = "Телефон")]
     public string? Phone { get; set; }
 
     /// <summary>
-    /// Хеш пароля пользователя.
+    /// Пароль пользователя; при редактировании можно оставить пустым, чтобы не менять пароль.
     /// </summary>
-    [Required]
-    [Display(Name = "Хеш пароля")]
-    public string PasswordHash { get; set; } = "hash";
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "Пароль должен содержать от 6 до 100 символов")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Пароль")]
+    public string? Password { get; set; }
+
+    /// <summary>
+    /// Подтверждение пароля пользователя.
+    /// </summary>
+    [DataType(DataType.Password)]
+    [Compare(nameof(Password), ErrorMessage = "Пароли не совпадают")]
+    [Display(Name = "Повторите пароль")]
+    public string? PasswordConfirm { get; set; }
 }

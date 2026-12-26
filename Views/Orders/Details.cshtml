@@ -12,6 +12,7 @@
         ? "—"
         : $"{Model.Address.City}, {Model.Address.Street}, д. {Model.Address.Building}" +
           (string.IsNullOrWhiteSpace(Model.Address.Apartment) ? "" : $", кв. {Model.Address.Apartment}");
+    var canManageOrders = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager);
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
@@ -25,10 +26,13 @@
             <span class="text-muted small">создан @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
         </div>
     </div>
-    <form method="post" asp-action="Delete" asp-route-id="@Model.Id"
-          onsubmit="return confirm('Удалить заказ №@Model.Id?');">
-        <button type="submit" class="btn btn-sm btn-outline-danger">Удалить заказ</button>
-    </form>
+    @if (canManageOrders)
+    {
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Id"
+              onsubmit="return confirm('Удалить заказ №@Model.Id?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить заказ</button>
+        </form>
+    }
 </div>
 
 <div class="row g-4">

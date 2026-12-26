@@ -1,25 +1,25 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TechShop.Data;
 using TechShop.Models;
+using TechShop.Security;
 using TechShop.ViewModels.Categories;
 using TechShop.ViewModels.Products;
 using TechShop.ViewModels.Shared;
 
 namespace TechShop.Controllers;
 
-public class ProductsController : Controller
+public class ProductsController(TechShopContext context) : Controller
 {
     private const int PageSize = 12;
     private const int MaxImagesPerUpload = 6;
     private const int MaxImagesPerProduct = 10;
     private const long MaxImageSize = 5 * 1024 * 1024;
 
-    private readonly TechShopContext _context;
-
-    public ProductsController(TechShopContext context) => _context = context;
+    private readonly TechShopContext _context = context;
 
     public async Task<IActionResult> Index(string? search, int? categoryId, int? brandId, int? supplierId,
         decimal? minPrice, decimal? maxPrice, bool? inStock, string? sort, int page = 1)
@@ -269,6 +269,7 @@ public class ProductsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     public async Task<IActionResult> Create()
     {
         await PopulateSelectListsAsync();
@@ -276,6 +277,7 @@ public class ProductsController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormViewModel model)
     {
@@ -328,6 +330,7 @@ public class ProductsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     public async Task<IActionResult> Edit(int id)
     {
         var product = await _context.Products
@@ -354,6 +357,7 @@ public class ProductsController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, ProductFormViewModel model)
     {
@@ -422,6 +426,7 @@ public class ProductsController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetMainImage(int id, int imageId)
     {
@@ -441,6 +446,7 @@ public class ProductsController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteImage(int id, int imageId)
     {
@@ -471,6 +477,7 @@ public class ProductsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     public async Task<IActionResult> Delete(int id)
     {
         var product = await _context.Products
@@ -483,6 +490,7 @@ public class ProductsController : Controller
     }
 
     [HttpPost, ActionName("Delete")]
+    [Authorize(Roles = AppRoles.AdminOrManager)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {

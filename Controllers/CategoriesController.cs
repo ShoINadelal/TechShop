@@ -1,18 +1,19 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TechShop.Data;
 using TechShop.Models;
+using TechShop.Security;
 using TechShop.ViewModels.Categories;
 using TechShop.ViewModels.Shared;
 
 namespace TechShop.Controllers;
 
-public class CategoriesController : Controller
+[Authorize(Roles = AppRoles.AdminOrManager)]
+public class CategoriesController(TechShopContext context) : Controller
 {
-    private readonly TechShopContext _context;
-
-    public CategoriesController(TechShopContext context) => _context = context;
+    private readonly TechShopContext _context = context;
 
     public async Task<IActionResult> Index(string? search)
     {

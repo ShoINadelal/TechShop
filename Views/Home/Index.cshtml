@@ -1,34 +1,233 @@
 @{
     ViewData["Title"] = "Главная";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isManager = User.IsInRole(AppRoles.Manager);
+    var isStaff = isAdmin || isManager;
+    var canViewOrders = isStaff || User.IsInRole(AppRoles.Courier) || User.IsInRole(AppRoles.Accountant);
+    var displayName = User.FindFirstValue(ClaimTypes.Name) ?? User.Identity?.Name ?? "Пользователь";
+    var roleName = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+    var email = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
+    var avatarLetter = displayName.Trim().Length > 0 ? displayName.Trim()[0].ToString().ToUpperInvariant() : "?";
+
+    var productsCount = (int)(ViewBag.ProductsCount ?? 0);
+    var categoriesCount = (int)(ViewBag.CategoriesCount ?? 0);
+    var reviewsCount = (int)(ViewBag.ReviewsCount ?? 0);
+    var usersCount = (int)(ViewBag.UsersCount ?? 0);
+    var ordersCount = (int)(ViewBag.OrdersCount ?? 0);
+
+    string Plural(int count, string one, string few, string many)
+    {
+        var mod10 = count % 10;
+        var mod100 = count % 100;
+        if (mod10 == 1 && mod100 != 11) return one;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+        return many;
+    }
+
+    string CountLabel(int count, string one, string few, string many) =>
+        $"{count} {Plural(count, one, few, many)}";
+
+    var greeting = roleName switch
+    {
+        AppRoles.Admin => "Вам доступно полное управление магазином: каталог, категории, заказы, отзывы и пользователи.",
+        AppRoles.Manager => "Управляйте товарами, категориями, заказами и отзывами покупателей.",
+        AppRoles.Courier => "Просматривайте заказы и актуальную информацию магазина.",
+        AppRoles.Accountant => "Просматривайте заказы и оплаты магазина.",
+        AppRoles.Client => "Выбирайте товары в каталоге и делитесь отзывами о покупках.",
+        _ => "Выбирайте товары в каталоге и следите за отзывами покупателей."
+    };
+
+    var cards = new List<(string Icon, string Title, string Description, string Controller, string Action, string LinkText, string? Meta)>
+    {
+        ("🛍️", "Каталог товаров", "Подберите технику по категории, бренду, цене и наличию на складах.",
+            "Products", "Index", "Открыть каталог", CountLabel(productsCount, "товар", "товара", "товаров"))
+    };
+
+    if (!isAuthenticated)
+    {
+        cards.Add(("⭐", "Отзывы покупателей", "Реальные впечатления о товарах от других клиентов.",
+            "Reviews", "Index", "Читать отзывы", CountLabel(reviewsCount, "отзыв", "отзыва", "отзывов")));
+        cards.Add(("👤", "Личный кабинет", "Зарегистрируйтесь, чтобы оставлять отзывы и управлять профилем.",
+            "Account", "Register", "Создать аккаунт", "Это бесплатно"));
+    }
+    else
+    {
+        cards.Add(("⭐", "Отзывы покупателей", "Смотрите отзывы и оценки других клиентов.",
+            "Reviews", "Index", "Смотреть отзывы", CountLabel(reviewsCount, "отзыв", "отзыва", "отзывов")));
+        cards.Add(("✍️", "Новый отзыв", "Расскажите о товаре, которым уже пользуетесь.",
+            "Reviews", "Create", "Оставить отзыв", null));
+
+        if (isStaff)
+        {
+            cards.Add(("🗂️", "Категории", "Управляйте структурой каталога и подкатегориями.",
+                "Categories", "Index", "Открыть категории", CountLabel(categoriesCount, "категория", "категории", "категорий")));
+        }
+
+        if (canViewOrders)
+        {
+            cards.Add(("📦", "Заказы", isStaff
+                    ? "Оформляйте заказы и следите за их статусами и оплатами."
+                    : "Просматривайте заказы и их статусы.",
+                "Orders", "Index", "Открыть заказы", CountLabel(ordersCount, "заказ", "заказа", "заказов")));
+        }
+
+        if (isAdmin)
+        {
+            cards.Add(("👥", "Пользователи", "Управляйте учётными записями и доступом сотрудников.",
+                "Users", "Index", "Открыть пользователей", CountLabel(usersCount, "пользователь", "пользователя", "пользователей")));
+        }
+
+        cards.Add(("⚙️", "Личный кабинет", "Обновите контактные данные или смените пароль.",
+            "Account", "Profile", "Перейти в профиль", null));
+    }
 }
 
-<h1 class="mb-4">Панель управления TechShop</h1>
+<section class="welcome-hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            @if (isAuthenticated)
+            {
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle">Личный кабинет</span>
+                </div>
+                <h1 class="display-5 fw-bold mb-3">Здравствуйте, @displayName!</h1>
+                <p class="lead text-muted mb-4">@greeting</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-lg px-4">Перейти в каталог</a>
+                    @if (isStaff)
+                    {
+                        <a asp-controller="Products" asp-action="Create" class="btn btn-outline-primary btn-lg">+ Добавить товар</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Reviews" asp-action="Create" class="btn btn-outline-primary btn-lg">Оставить отзыв</a>
+                    }
+                    @if (canViewOrders && !isStaff)
+                    {
+                        <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-primary btn-lg">Заказы</a>
+                    }
+                    <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-secondary btn-lg">Профиль</a>
+                </div>
+            }
+            else
+            {
+                <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle mb-3">Добро пожаловать в TechShop</span>
+                <h1 class="display-5 fw-bold mb-3">Техника, которая подходит вам</h1>
+                <p class="lead text-muted mb-4">
+                    Смартфоны, ноутбуки, телевизоры и бытовая техника в одном каталоге.
+                    Ищите по категориям, брендам, цене и наличию, сравнивайте и оставляйте отзывы.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-lg px-4">Открыть каталог</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg">Зарегистрироваться</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg">Войти</a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 text-muted small">
+                    <div>
+                        <span class="fw-bold fs-5 text-dark">@productsCount</span>
+                        @Plural(productsCount, "товар", "товара", "товаров")
+                    </div>
+                    <div>
+                        <span class="fw-bold fs-5 text-dark">@categoriesCount</span>
+                        @Plural(categoriesCount, "категория", "категории", "категорий")
+                    </div>
+                    <div>
+                        <span class="fw-bold fs-5 text-dark">@reviewsCount</span>
+                        @Plural(reviewsCount, "отзыв", "отзыва", "отзывов")
+                    </div>
+                </div>
+            }
+        </div>
 
-<div class="row g-3">
-    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
-        <div class="display-6">@ViewBag.ProductsCount</div><div class="text-muted small">Товаров</div>
-    </div></div></div>
-    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
-        <div class="display-6">@ViewBag.CategoriesCount</div><div class="text-muted small">Категорий</div>
-    </div></div></div>
-    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
-        <div class="display-6">@ViewBag.UsersCount</div><div class="text-muted small">Пользователей</div>
-    </div></div></div>
-    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
-        <div class="display-6">@ViewBag.OrdersCount</div><div class="text-muted small">Заказов</div>
-    </div></div></div>
-    <div class="col-md-4 col-lg-2"><div class="card text-center h-100"><div class="card-body">
-        <div class="display-6">@ViewBag.ReviewsCount</div><div class="text-muted small">Отзывов</div>
-    </div></div></div>
+        <div class="col-lg-5">
+            <div class="welcome-panel card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    @if (isAuthenticated)
+                    {
+                        <div class="text-uppercase small fw-semibold text-muted mb-3">Ваша учётная запись</div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="welcome-avatar" aria-hidden="true">@avatarLetter</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-semibold text-truncate">@displayName</div>
+                                @if (!string.IsNullOrWhiteSpace(email))
+                                {
+                                    <div class="small text-muted text-truncate">@email</div>
+                                }
+                            </div>
+                        </div>
+                        <ul class="welcome-list">
+                            <li>Каталог и отзывы покупателей</li>
+                            <li>Личный кабинет и смена пароля</li>
+                            <li>Создание отзывов</li>
+                            @if (isStaff)
+                            {
+                                <li>Управление каталогом, категориями и заказами</li>
+                            }
+                            @if (canViewOrders)
+                            {
+                                <li>Раздел заказов@(isStaff ? " и оформление новых заказов" : "")</li>
+                            }
+                            @if (isAdmin)
+                            {
+                                <li>Управление пользователями</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="text-uppercase small fw-semibold text-muted mb-3">Гостевой доступ</div>
+                        <div class="display-6 mb-2" aria-hidden="true">🛒</div>
+                        <div class="fw-semibold fs-5 mb-2">Всё самое важное — сразу</div>
+                        <p class="text-muted small mb-3">
+                            Каталог и отзывы доступны без входа. Зарегистрируйтесь, чтобы открыть личный кабинет и оставлять отзывы.
+                        </p>
+                        <ul class="welcome-list">
+                            <li>Каталог товаров с фильтрами</li>
+                            <li>Карточки товаров и наличие на складах</li>
+                            <li>Отзывы покупателей</li>
+                            <li>Регистрация за минуту</li>
+                            <li>Сотрудники входят по выданной учётной записи</li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-5 mb-3">
+    <div>
+        <h2 class="h4 mb-1">@(isAuthenticated ? "Разделы, доступные вам" : "С чего начать")</h2>
+        <p class="text-muted small mb-0">
+            @(isAuthenticated
+                ? "Быстрые переходы в нужные разделы магазина."
+                : "Каталог и отзывы открыты всем, а личный кабинет — после регистрации.")
+        </p>
+    </div>
 </div>
 
-<div class="mt-4">
-    <h4>Быстрые действия</h4>
-    <div class="d-flex flex-wrap gap-2">
-        <a asp-controller="Products" asp-action="Create" class="btn btn-outline-primary">+ Товар</a>
-        <a asp-controller="Categories" asp-action="Create" class="btn btn-outline-primary">+ Категория</a>
-        <a asp-controller="Users" asp-action="Create" class="btn btn-outline-primary">+ Пользователь</a>
-        <a asp-controller="Orders" asp-action="Create" class="btn btn-outline-success">+ Заказ</a>
-        <a asp-controller="Reviews" asp-action="Create" class="btn btn-outline-primary">+ Отзыв</a>
-    </div>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    @foreach (var card in cards)
+    {
+        <div class="col">
+            <article class="card welcome-feature-card h-100">
+                <div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                        <div class="welcome-feature-icon" aria-hidden="true">@card.Icon</div>
+                        @if (!string.IsNullOrWhiteSpace(card.Meta))
+                        {
+                            <span class="badge rounded-pill bg-light text-secondary border">@card.Meta</span>
+                        }
+                    </div>
+                    <h3 class="h5 mb-2">@card.Title</h3>
+                    <p class="text-muted small mb-4">@card.Description</p>
+                    <a asp-controller="@(card.Controller)" asp-action="@(card.Action)" class="btn btn-outline-primary btn-sm mt-auto align-self-start">
+                        @card.LinkText →
+                    </a>
+                </div>
+            </article>
+        </div>
+    }
 </div>

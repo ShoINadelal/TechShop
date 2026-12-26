@@ -1,17 +1,18 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TechShop.Data;
 using TechShop.Models;
+using TechShop.Security;
 using TechShop.ViewModels.Reviews;
 
 namespace TechShop.Controllers;
 
-public class ReviewsController : Controller
+public class ReviewsController(TechShopContext context) : Controller
 {
-    private readonly TechShopContext _context;
-
-    public ReviewsController(TechShopContext context) => _context = context;
+    private readonly TechShopContext _context = context;
 
     public async Task<IActionResult> Index()
     {
@@ -24,16 +25,26 @@ public class ReviewsController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Create()
     {
         await PopulateSelectListsAsync();
-        return View(new ReviewFormViewModel());
+        return View(new ReviewFormViewModel { UserId = CanManageReviews() ? 0 : GetCurrentUserId() });
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ReviewFormViewModel model)
     {
+        if (!CanManageReviews())
+            model.UserId = GetCurrentUserId();
+
+        if (model.ProductId <= 0)
+            ModelState.AddModelError(nameof(model.ProductId), "Выберите товар");
+        if (model.UserId <= 0)
+            ModelState.AddModelError(nameof(model.UserId), "Выберите пользователя");
+
         if (!ModelState.IsValid)
         {
             await PopulateSelectListsAsync(model.ProductId, model.UserId);
@@ -65,10 +76,14 @@ public class ReviewsController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Edit(int id)
     {
         var review = await _context.Reviews.FindAsync(id);
         if (review == null) return NotFound();
+
+        if (!CanManageReviews() && review.UserId != GetCurrentUserId())
+            return Forbid();
 
         await PopulateSelectListsAsync(review.ProductId, review.UserId);
         return View(new ReviewFormViewModel
@@ -82,6 +97,7 @@ public class ReviewsController : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, ReviewFormViewModel model)
     {
@@ -90,8 +106,13 @@ public class ReviewsController : Controller
         var review = await _context.Reviews.FindAsync(id);
         if (review == null) return NotFound();
 
+        if (!CanManageReviews() && review.UserId != GetCurrentUserId())
+            return Forbid();
+
         if (!ModelState.IsValid)
         {
+            model.UserId = review.UserId;
+            model.ProductId = review.ProductId;
             await PopulateSelectListsAsync(model.ProductId, model.UserId);
             return View(model);
         }
@@ -105,11 +126,15 @@ public class ReviewsController : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
         var review = await _context.Reviews.FindAsync(id);
         if (review == null) return NotFound();
+
+        if (!CanManageReviews() && review.UserId != GetCurrentUserId())
+            return Forbid();
 
         _context.Reviews.Remove(review);
         await _context.SaveChangesAsync();
@@ -117,13 +142,27 @@ public class ReviewsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    private bool CanManageReviews() =>
+        User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager);
+
+    private int GetCurrentUserId() =>
+        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+
     private async Task PopulateSelectListsAsync(int? productId = null, int? userId = null)
     {
         ViewBag.Products = new SelectList(
             await _context.Products.OrderBy(p => p.Name).ToListAsync(),
             "Id", "Name", productId);
-        ViewBag.Users = new SelectList(
-            await _context.Users.OrderBy(u => u.FullName).ToListAsync(),
-            "Id", "FullName", userId);
+
+        if (CanManageReviews())
+        {
+            ViewBag.Users = new SelectList(
+                await _context.Users.OrderBy(u => u.FullName).ToListAsync(),
+                "Id", "FullName", userId);
+        }
+        else
+        {
+            ViewBag.CurrentUserName = User.FindFirstValue(ClaimTypes.Name) ?? string.Empty;
+        }
     }
 }

@@ -1,11 +1,19 @@
 @model IEnumerable<Review>
-@{ ViewData["Title"] = "Отзывы"; }
+@{
+    ViewData["Title"] = "Отзывы";
+    var canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var currentUserId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
+}
 
 <h1>Отзывы</h1>
 
 <div class="d-flex justify-content-between mb-2">
     <span class="text-muted">Всего: @Model.Count()</span>
-    <a asp-action="Create" class="btn btn-success">+ Добавить отзыв</a>
+    @if (isAuthenticated)
+    {
+        <a asp-action="Create" class="btn btn-success">+ Добавить отзыв</a>
+    }
 </div>
 
 <table class="table table-striped table-hover align-middle">
@@ -16,6 +24,7 @@
     <tbody>
     @foreach (var r in Model)
     {
+        var canModify = canManage || r.UserId == currentUserId;
         <tr>
             <td>@r.Id</td>
             <td>@r.Product?.Name</td>
@@ -24,11 +33,14 @@
             <td>@r.Comment</td>
             <td>@r.CreatedAt.ToString("dd.MM.yyyy")</td>
             <td class="text-nowrap">
-                <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-warning">Изм.</a>
-                <form method="post" asp-action="Delete" asp-route-id="@r.Id" class="d-inline"
-                      onsubmit="return confirm('Удалить отзыв?');">
-                    <button class="btn btn-sm btn-danger">Удалить</button>
-                </form>
+                @if (canModify)
+                {
+                    <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-warning">Изм.</a>
+                    <form method="post" asp-action="Delete" asp-route-id="@r.Id" class="d-inline"
+                          onsubmit="return confirm('Удалить отзыв?');">
+                        <button class="btn btn-sm btn-danger">Удалить</button>
+                    </form>
+                }
             </td>
         </tr>
     }

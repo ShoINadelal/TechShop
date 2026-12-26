@@ -13,7 +13,15 @@
     </div>
     <div class="col-md-6">
         <label asp-for="UserId" class="form-label"></label>
-        @Html.DropDownListFor(m => m.UserId, ViewBag.Users as SelectList, "— выберите пользователя —", new { @class = "form-select" })
+        @if (ViewBag.Users is SelectList users)
+        {
+            @Html.DropDownListFor(m => m.UserId, users, "— выберите пользователя —", new { @class = "form-select" })
+        }
+        else
+        {
+            <input asp-for="UserId" type="hidden" />
+            <input class="form-control" value="@ViewBag.CurrentUserName" readonly />
+        }
         <span asp-validation-for="UserId" class="text-danger"></span>
     </div>
     <div class="col-md-3">
