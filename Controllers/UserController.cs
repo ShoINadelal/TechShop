@@ -3,15 +3,13 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TechShop.Data;
 using TechShop.Models;
-using TechShop.ViewModels;
+using TechShop.ViewModels.Users;
 
 namespace TechShop.Controllers;
 
-public class UsersController : Controller
+public class UsersController(TechShopContext context) : Controller
 {
-    private readonly TechShopContext _context;
-
-    public UsersController(TechShopContext context) => _context = context;
+    private readonly TechShopContext _context = context;
 
     public async Task<IActionResult> Index(string? search)
     {
@@ -50,7 +48,7 @@ public class UsersController : Controller
             FullName = model.FullName.Trim(),
             Phone = model.Phone,
             PasswordHash = model.PasswordHash,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.Now
         };
 
         try

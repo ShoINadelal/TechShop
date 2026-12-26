@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TechShop.Data;
 using TechShop.Models;
-using TechShop.ViewModels;
+using TechShop.ViewModels.Reviews;
 
 namespace TechShop.Controllers;
 
@@ -46,7 +46,7 @@ public class ReviewsController : Controller
             UserId = model.UserId,
             Rating = model.Rating,
             Comment = model.Comment,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.Now
         };
 
         try

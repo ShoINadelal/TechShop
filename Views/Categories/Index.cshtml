@@ -1,33 +1,295 @@
-@model IEnumerable<Category>
-@{ ViewData["Title"] = "Категории"; }
+@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = "Категории";
+}
 
-<h1>Категории</h1>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Главная</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Категории</li>
+    </ol>
+</nav>
 
-<div class="d-flex justify-content-between mb-2">
-    <span class="text-muted">Всего: @Model.Count()</span>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">Категории товаров</h1>
+        <div class="text-muted">Структура каталога: разделы, подкатегории и количество товаров</div>
+    </div>
     <a asp-action="Create" class="btn btn-success">+ Добавить категорию</a>
 </div>
 
-<table class="table table-striped table-hover align-middle">
-    <thead><tr>
-        <th>ID</th><th>Название</th><th>Родитель</th><th>Подкатегорий</th><th></th>
-    </tr></thead>
-    <tbody>
-    @foreach (var c in Model)
-    {
-        <tr>
-            <td>@c.Id</td>
-            <td>@c.Name</td>
-            <td>@(c.Parent?.Name ?? "—")</td>
-            <td>@c.InverseParent.Count</td>
-            <td class="text-nowrap">
-                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-warning">Изм.</a>
-                <form method="post" asp-action="Delete" asp-route-id="@c.Id" class="d-inline"
-                      onsubmit="return confirm('Удалить категорию «@c.Name»?');">
-                    <button class="btn btn-sm btn-danger">Удалить</button>
-                </form>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary-subtle text-primary-emphasis" aria-hidden="true">🗂️</div>
+                <div>
+                    <div class="fs-4 fw-bold lh-1">@Model.TotalCategories</div>
+                    <div class="small text-muted mt-1">Всего категорий</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success-subtle text-success-emphasis" aria-hidden="true">📁</div>
+                <div>
+                    <div class="fs-4 fw-bold lh-1">@Model.RootCategories</div>
+                    <div class="small text-muted mt-1">Корневых разделов</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-info-subtle text-info-emphasis" aria-hidden="true">↳</div>
+                <div>
+                    <div class="fs-4 fw-bold lh-1">@Model.Subcategories</div>
+                    <div class="small text-muted mt-1">Подкатегорий</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning-subtle text-warning-emphasis" aria-hidden="true">📦</div>
+                <div>
+                    <div class="fs-4 fw-bold lh-1">@Model.TotalProducts</div>
+                    <div class="small text-muted mt-1">Товаров в каталоге</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="catalog-search card border-0 shadow-sm mb-4">
+    <div class="card-body p-2">
+        <div class="d-flex flex-wrap flex-sm-nowrap align-items-center gap-2">
+            <span class="ps-2 text-muted" aria-hidden="true">🔍</span>
+            <input id="search" name="search" value="@Model.Search" class="form-control border-0 shadow-none flex-grow-1"
+                   placeholder="Поиск по названию категории" aria-label="Поиск по категориям" />
+            @if (Model.HasSearch)
+            {
+                <a asp-action="Index" class="btn btn-link btn-sm text-muted text-decoration-none text-nowrap">Очистить</a>
+            }
+            <button type="submit" class="btn btn-primary px-4">Найти</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Categories.Any())
+{
+    <div class="card border-0 shadow-sm category-card">
+        <div class="card-header bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+            <div>
+                <h2 class="h6 mb-0">@(Model.HasSearch ? "Результаты поиска" : "Структура категорий")</h2>
+                <span class="small text-muted">
+                    @(Model.HasSearch
+                        ? $"Найдено категорий: {Model.Categories.Count}"
+                        : "Нажимайте на стрелки, чтобы сворачивать и разворачивать разделы")
+                </span>
+            </div>
+            @if (!Model.HasSearch && Model.Categories.Any(r => r.HasChildren))
+            {
+                <div class="btn-group btn-group-sm" role="group" aria-label="Управление деревом категорий">
+                    <button type="button" class="btn btn-outline-secondary" data-tree-action="expand">Развернуть всё</button>
+                    <button type="button" class="btn btn-outline-secondary" data-tree-action="collapse">Свернуть всё</button>
+                </div>
+            }
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 category-table">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Категория</th>
+                        <th scope="col" class="text-center">Товаров</th>
+                        <th scope="col" class="text-center">Подкатегорий</th>
+                        <th scope="col" class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Categories)
+                {
+                    <tr data-category-row data-id="@row.Id" data-parent-id="@(row.ParentId?.ToString() ?? "")"
+                        data-depth="@row.Depth"
+                        class="@(row.Depth == 0 && !Model.HasSearch ? "category-root-row" : "")">
+                        <td>
+                            <div class="d-flex align-items-center gap-2"
+                                 style="padding-left: @(Model.HasSearch ? 0 : row.Depth * 28)px;">
+                                @if (!Model.HasSearch)
+                                {
+                                    if (row.HasChildren)
+                                    {
+                                        <button type="button" class="tree-toggle" data-toggle-category="@row.Id"
+                                                aria-expanded="true" title="Свернуть подкатегории"
+                                                aria-label="Свернуть подкатегории категории @row.Name">
+                                            <span class="tree-chevron" aria-hidden="true">▾</span>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="tree-marker" aria-hidden="true">•</span>
+                                    }
+                                }
+                                <div>
+                                    <div class="fw-semibold category-name">@row.Name</div>
+                                    <div class="small text-muted">
+                                        @if (row.ParentName != null)
+                                        {
+                                            <span>в разделе «@row.ParentName»</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Корневой раздел</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="fw-semibold @(row.DirectProductCount == 0 ? "text-muted" : "")">@row.DirectProductCount</div>
+                            @if (row.TotalProductCount > row.DirectProductCount)
+                            {
+                                <div class="small text-muted text-nowrap" title="С учётом подкатегорий">всего: @row.TotalProductCount</div>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (row.ChildrenCount > 0)
+                            {
+                                <span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle">
+                                    @row.ChildrenCount
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@row.Id"
+                               class="btn btn-sm btn-outline-primary" title="Открыть категорию в каталоге">В каталоге</a>
+                            <a asp-action="Edit" asp-route-id="@row.Id" class="btn btn-sm btn-outline-secondary"
+                               title="Редактировать категорию" aria-label="Редактировать @row.Name">✎</a>
+                            @if (row.CanDelete)
+                            {
+                                <form method="post" asp-action="Delete" asp-route-id="@row.Id" class="d-inline"
+                                      onsubmit="return confirm('Удалить выбранную категорию?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            title="Удалить категорию" aria-label="Удалить @row.Name">🗑</button>
+                                </form>
+                            }
+                            else
+                            {
+                                var reason = row.DirectProductCount > 0
+                                    ? "Нельзя удалить: в категории есть товары"
+                                    : "Нельзя удалить: сначала удалите или перенесите подкатегории";
+                                <span class="d-inline-block" tabindex="0" title="@reason">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" disabled
+                                            aria-label="@reason">🗑</button>
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm card-body text-center py-5">
+        <div class="display-6 mb-2" aria-hidden="true">🗂️</div>
+        <div class="fs-4 mb-2">@(Model.HasSearch ? "Категория не найдена" : "Категорий пока нет")</div>
+        <p class="text-muted mb-3">
+            @(Model.HasSearch
+                ? "Попробуйте изменить запрос или сбросить поиск."
+                : "Добавьте первый раздел, чтобы наполнить каталог.")
+        </p>
+        @if (Model.HasSearch)
+        {
+            <div><a asp-action="Index" class="btn btn-outline-secondary">Сбросить поиск</a></div>
+        }
+        else
+        {
+            <div><a asp-action="Create" class="btn btn-success">+ Добавить категорию</a></div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const rows = Array.from(document.querySelectorAll('[data-category-row]'));
+            const toggles = Array.from(document.querySelectorAll('[data-toggle-category]'));
+            if (!rows.length || !toggles.length) return;
+
+            const byId = new Map(rows.map(row => [Number(row.dataset.id), row]));
+            const parentIdOf = row => row.dataset.parentId ? Number(row.dataset.parentId) : null;
+            const collapsibleIds = new Set();
+
+            rows.forEach(row => {
+                if (row.querySelector('[data-toggle-category]')) collapsibleIds.add(Number(row.dataset.id));
+            });
+
+            const collapsed = new Set();
+
+            function applyVisibility() {
+                rows.forEach(row => {
+                    let parentId = parentIdOf(row);
+                    let hidden = false;
+
+                    while (parentId !== null) {
+                        if (collapsed.has(parentId)) {
+                            hidden = true;
+                            break;
+                        }
+                        const parentRow = byId.get(parentId);
+                        parentId = parentRow ? parentIdOf(parentRow) : null;
+                    }
+
+                    row.classList.toggle('d-none', hidden);
+                });
+
+                toggles.forEach(button => {
+                    const id = Number(button.dataset.toggleCategory);
+                    const isCollapsed = collapsed.has(id);
+                    const row = byId.get(id);
+                    const name = row ? row.querySelector('.category-name')?.textContent.trim() : '';
+
+                    button.setAttribute('aria-expanded', String(!isCollapsed));
+                    button.classList.toggle('is-collapsed', isCollapsed);
+                    button.title = isCollapsed ? 'Развернуть подкатегории' : 'Свернуть подкатегории';
+                    button.setAttribute('aria-label',
+                        (isCollapsed ? 'Развернуть' : 'Свернуть') +
+                        ' подкатегории' + (name ? ' категории ' + name : ''));
+                });
+            }
+
+            toggles.forEach(button => {
+                button.addEventListener('click', () => {
+                    const id = Number(button.dataset.toggleCategory);
+                    if (collapsed.has(id)) collapsed.delete(id);
+                    else collapsed.add(id);
+                    applyVisibility();
+                });
+            });
+
+            document.querySelectorAll('[data-tree-action]').forEach(button => {
+                button.addEventListener('click', () => {
+                    if (button.dataset.treeAction === 'collapse') {
+                        collapsibleIds.forEach(id => collapsed.add(id));
+                    } else {
+                        collapsed.clear();
+                    }
+                    applyVisibility();
+                });
+            });
+
+            applyVisibility();
+        })();
+    </script>
+}

@@ -1,44 +1,175 @@
 @model Order
-@{ ViewData["Title"] = "Заказ №" + Model.Id; }
+@{
+    ViewData["Title"] = "Заказ №" + Model.Id;
 
-<h1>Заказ №@Model.Id</h1>
+    var items = Model.OrderItems.OrderBy(i => i.Id).ToList();
+    var payments = Model.Payments.OrderByDescending(p => p.Id).ToList();
+    var positionsCount = items.Count;
+    var itemsCount = items.Sum(i => i.Quantity);
+    var linesSum = items.Sum(i => i.Quantity * i.UnitPrice);
 
-<dl class="row">
-    <dt class="col-sm-3">Клиент</dt>
-    <dd class="col-sm-9">@Model.User?.FullName</dd>
+    var addressLine = Model.Address is null
+        ? "—"
+        : $"{Model.Address.City}, {Model.Address.Street}, д. {Model.Address.Building}" +
+          (string.IsNullOrWhiteSpace(Model.Address.Apartment) ? "" : $", кв. {Model.Address.Apartment}");
+}
 
-    <dt class="col-sm-3">Адрес доставки</dt>
-    <dd class="col-sm-9">
-        @Model.Address?.City, @Model.Address?.Street, д. @Model.Address?.Building@(Model.Address?.Apartment != null ? ", кв. " + Model.Address.Apartment : "")
-    </dd>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <a asp-action="Index" class="text-decoration-none small">← Все заказы</a>
+        <h1 class="mt-1 mb-1">Заказ №@Model.Id</h1>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge @OrdersIndexViewModel.StatusBadgeClass(Model.Status)">
+                @OrdersIndexViewModel.StatusLabel(Model.Status)
+            </span>
+            <span class="text-muted small">создан @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+    </div>
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id"
+          onsubmit="return confirm('Удалить заказ №@Model.Id?');">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Удалить заказ</button>
+    </form>
+</div>
 
-    <dt class="col-sm-3">Статус</dt>
-    <dd class="col-sm-9"><span class="badge bg-secondary">@Model.Status</span></dd>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold">Состав заказа</span>
+                <span class="small text-muted">@positionsCount поз. · @itemsCount шт.</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Товар</th>
+                            <th class="text-end">Цена</th>
+                            <th class="text-end">Кол-во</th>
+                            <th class="text-end">Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in items)
+                    {
+                        <tr>
+                            <td>
+                                @if (item.Product is not null)
+                                {
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                                       class="text-decoration-none">@item.Product.Name</a>
+                                    <div class="small text-muted">SKU: @item.Product.Sku</div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Товар #@item.ProductId</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">@item.UnitPrice.ToString("N2") ₽</td>
+                            <td class="text-end">@item.Quantity</td>
+                            <td class="text-end text-nowrap">@((item.Quantity * item.UnitPrice).ToString("N2")) ₽</td>
+                        </tr>
+                    }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="3" class="text-end text-muted">Сумма по позициям</td>
+                            <td class="text-end text-nowrap">@linesSum.ToString("N2") ₽</td>
+                        </tr>
+                        <tr class="fw-bold">
+                            <td colspan="3" class="text-end">Итого по заказу</td>
+                            <td class="text-end text-nowrap">@Model.TotalAmount.ToString("N2") ₽</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
 
-    <dt class="col-sm-3">Сумма</dt>
-    <dd class="col-sm-9"><b>@Model.TotalAmount.ToString("N0") ₽</b></dd>
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold">Платежи</span>
+                <span class="small text-muted">@payments.Count</span>
+            </div>
+            @if (payments.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>№</th>
+                                <th>Способ</th>
+                                <th>Статус</th>
+                                <th class="text-end">Сумма</th>
+                                <th>Дата оплаты</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var payment in payments)
+                        {
+                            <tr>
+                                <td class="text-muted">@payment.Id</td>
+                                <td>@payment.Method</td>
+                                <td>
+                                    <span class="badge @OrdersIndexViewModel.PaymentBadgeClass(payment.Status)">
+                                        @OrdersIndexViewModel.PaymentLabel(payment.Status)
+                                    </span>
+                                </td>
+                                <td class="text-end text-nowrap">@payment.Amount.ToString("N2") ₽</td>
+                                <td class="text-nowrap">
+                                    @(payment.PaidAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="card-body text-muted">Платежи по заказу ещё не зарегистрированы.</div>
+            }
+        </div>
+    </div>
 
-    <dt class="col-sm-3">Создан</dt>
-    <dd class="col-sm-9">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
-</dl>
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Клиент</div>
+            <div class="card-body">
+                <div class="fw-semibold">@(Model.User?.FullName ?? "—")</div>
+                <div class="small text-muted">@(Model.User?.Email ?? "—")</div>
+                <div class="small text-muted">@(string.IsNullOrWhiteSpace(Model.User?.Phone) ? "Телефон не указан" : Model.User.Phone)</div>
+            </div>
+        </div>
 
-<h4>Позиции заказа</h4>
-<table class="table">
-    <thead><tr>
-        <th>Товар</th><th class="text-end">Кол-во</th>
-        <th class="text-end">Цена</th><th class="text-end">Сумма</th>
-    </tr></thead>
-    <tbody>
-    @foreach (var item in Model.OrderItems)
-    {
-        <tr>
-            <td>@item.Product?.Name</td>
-            <td class="text-end">@item.Quantity</td>
-            <td class="text-end">@item.UnitPrice.ToString("N0") ₽</td>
-            <td class="text-end">@((item.Quantity * item.UnitPrice).ToString("N0")) ₽</td>
-        </tr>
-    }
-    </tbody>
-</table>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Доставка</div>
+            <div class="card-body">
+                <div>@addressLine</div>
+                @if (!string.IsNullOrWhiteSpace(Model.Address?.PostalCode))
+                {
+                    <div class="small text-muted mt-1">Индекс: @Model.Address.PostalCode</div>
+                }
+            </div>
+        </div>
 
-<a asp-action="Index" class="btn btn-secondary">← К списку заказов</a>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Сводка</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-7 text-muted fw-normal">Позиций</dt>
+                    <dd class="col-5 text-end mb-2">@positionsCount</dd>
+
+                    <dt class="col-7 text-muted fw-normal">Товаров, шт.</dt>
+                    <dd class="col-5 text-end mb-2">@itemsCount</dd>
+
+                    <dt class="col-7 text-muted fw-normal">Статус</dt>
+                    <dd class="col-5 text-end mb-2">@OrdersIndexViewModel.StatusLabel(Model.Status)</dd>
+
+                    <dt class="col-7 text-muted fw-normal">К оплате</dt>
+                    <dd class="col-5 text-end mb-0 fw-semibold">@Model.TotalAmount.ToString("N2") ₽</dd>
+                </dl>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary w-100">← К списку заказов</a>
+    </div>
+</div>

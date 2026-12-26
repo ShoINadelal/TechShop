@@ -1,24 +1,43 @@
 @model CategoryFormViewModel
-@{ ViewData["Title"] = "Редактирование категории"; }
+@{
+    ViewData["Title"] = "Редактирование категории";
+}
 
-<h1>Редактирование категории</h1>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Главная</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Категории</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
 
-<form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="row g-3">
-    <input type="hidden" asp-for="Id" />
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-4">
+    <h1 class="mb-1">Редактирование категории</h1>
+    <div class="text-muted">Измените название или перенесите категорию в другой раздел</div>
+</div>
 
-    <div class="col-md-6">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<div class="card border-0 shadow-sm category-form-card">
+    <div class="card-body p-4">
+        <form method="post" asp-action="Edit" asp-route-id="@Model.Id" class="row g-3">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label fw-semibold"></label>
+                <input asp-for="Name" class="form-control" autofocus />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ParentId" class="form-label fw-semibold"></label>
+                @Html.DropDownListFor(m => m.ParentId, ViewBag.Parents as SelectList, "— нет (корневой раздел) —", new { @class = "form-select" })
+                <div class="form-text">В списке нет самой категории и её подкатегорий.</div>
+                <span asp-validation-for="ParentId" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
     </div>
-    <div class="col-md-6">
-        <label asp-for="ParentId" class="form-label"></label>
-        @Html.DropDownListFor(m => m.ParentId, ViewBag.Parents as SelectList, "— нет —", new { @class = "form-select" })
-    </div>
-
-    <div class="col-12">
-        <button type="submit" class="btn btn-primary">Сохранить</button>
-        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
-    </div>
-</form>
+</div>

@@ -1,41 +1,182 @@
-@model IEnumerable<Order>
+@model OrdersIndexViewModel
 @{ ViewData["Title"] = "Заказы"; }
 
-<h1>Заказы</h1>
-
-<div class="d-flex justify-content-between mb-2">
-    <span class="text-muted">Всего: @Model.Count()</span>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Заказы</h1>
+        <div class="text-muted small">Сводная информация по всем заказам магазина</div>
+    </div>
     <a asp-action="Create" class="btn btn-success">+ Оформить заказ</a>
 </div>
 
-<table class="table table-striped table-hover align-middle">
-    <thead><tr>
-        <th>№</th><th>Клиент</th><th>Адрес</th><th>Статус</th>
-        <th class="text-end">Сумма</th><th>Создан</th><th></th>
-    </tr></thead>
-    <tbody>
-    @foreach (var o in Model)
-    {
-        <tr>
-            <td>@o.Id</td>
-            <td>@o.User?.FullName</td>
-            <td>@o.Address?.City, @o.Address?.Street</td>
-            <td><span class="badge bg-secondary">@o.Status</span></td>
-            <td class="text-end">@o.TotalAmount.ToString("N0") ₽</td>
-            <td>@o.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
-            <td class="text-nowrap">
-                <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-info">Детали</a>
-                <form method="post" asp-action="Delete" asp-route-id="@o.Id" class="d-inline"
-                      onsubmit="return confirm('Удалить заказ №@o.Id?');">
-                    <button class="btn btn-sm btn-danger">Удалить</button>
-                </form>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Всего заказов</div>
+                <div class="display-6 fw-semibold">@Model.TotalOrders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Активные</div>
+                <div class="display-6 fw-semibold">@Model.ActiveOrders</div>
+                <div class="small text-muted">кроме доставленных и отменённых</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Сумма заказов</div>
+                <div class="display-6 fw-semibold text-nowrap">@Model.TotalAmount.ToString("N2") ₽</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Средний чек</div>
+                <div class="display-6 fw-semibold text-nowrap">@Model.AverageCheck.ToString("N2") ₽</div>
+            </div>
+        </div>
+    </div>
+</div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Заказов пока нет.</div>
-}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Index" asp-route-search="@Model.Search"
+       class="btn btn-sm @(string.IsNullOrWhiteSpace(Model.StatusFilter) ? "btn-dark" : "btn-outline-secondary")">
+        Все <span class="badge bg-light text-dark ms-1">@Model.TotalOrders</span>
+    </a>
+    @foreach (var s in Model.Statuses)
+    {
+        var isActive = string.Equals(Model.StatusFilter, s.Code, StringComparison.OrdinalIgnoreCase);
+        <a asp-action="Index" asp-route-search="@Model.Search" asp-route-status="@s.Code"
+           class="btn btn-sm @(isActive ? "btn-dark" : "btn-outline-secondary")">
+            @s.Name <span class="badge bg-light text-dark ms-1">@s.Count</span>
+        </a>
+    }
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="search" class="form-label small text-muted">Поиск</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control"
+                   placeholder="№ заказа, имя клиента или email" />
+        </div>
+        <div class="col-md-3">
+            <label for="status" class="form-label small text-muted">Статус</label>
+            @Html.DropDownList("status", new SelectList(Model.Statuses, "Code", "Name", Model.StatusFilter),
+                "Все статусы", new { @class = "form-select", id = "status" })
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Показать</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex flex-wrap justify-content-between mb-2">
+    <span class="text-muted small">
+        Показано: <b>@Model.Orders.Count</b> из @Model.TotalOrders
+        @if (Model.HasFilters)
+        {
+            <span> · найдено на сумму @Model.FilteredAmount.ToString("N2") ₽</span>
+        }
+    </span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Заказ</th>
+                    <th>Дата</th>
+                    <th>Клиент</th>
+                    <th>Доставка</th>
+                    <th class="text-center">Состав</th>
+                    <th class="text-end">Сумма</th>
+                    <th>Статус</th>
+                    <th>Оплата</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var o in Model.Orders)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@o.Id" class="fw-semibold text-decoration-none">№@o.Id</a>
+                    </td>
+                    <td class="text-nowrap">
+                        @o.CreatedAt.ToString("dd.MM.yyyy")
+                        <div class="small text-muted">@o.CreatedAt.ToString("HH:mm")</div>
+                    </td>
+                    <td>
+                        <div>@o.CustomerName</div>
+                        <div class="small text-muted">@o.CustomerEmail</div>
+                    </td>
+                    <td class="small">@o.AddressText</td>
+                    <td class="text-center text-nowrap">
+                        @o.PositionsCount <span class="small text-muted">поз.</span>
+                        <div class="small text-muted">@o.ItemsCount шт.</div>
+                    </td>
+                    <td class="text-end fw-semibold text-nowrap">@o.TotalAmount.ToString("N2") ₽</td>
+                    <td>
+                        <span class="badge @OrdersIndexViewModel.StatusBadgeClass(o.Status)">
+                            @OrdersIndexViewModel.StatusLabel(o.Status)
+                        </span>
+                    </td>
+                    <td>
+                        @if (o.HasPayment)
+                        {
+                            <span class="badge @OrdersIndexViewModel.PaymentBadgeClass(o.LastPaymentStatus)">
+                                @OrdersIndexViewModel.PaymentLabel(o.LastPaymentStatus)
+                            </span>
+                            @if (o.PaymentsCount > 1)
+                            {
+                                <div class="small text-muted">платежей: @o.PaymentsCount</div>
+                            }
+                        }
+                        else
+                        {
+                            <span class="small text-muted">нет платежей</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Открыть</a>
+                        <form method="post" asp-action="Delete" asp-route-id="@o.Id" class="d-inline"
+                              onsubmit="return confirm('Удалить заказ №@o.Id?');">
+                            <button class="btn btn-sm btn-outline-danger" title="Удалить заказ">✕</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Orders.Any())
+    {
+        <div class="card-body text-center py-5">
+            <div class="fs-4 mb-2">Заказы не найдены</div>
+            <p class="text-muted mb-3">
+                @(Model.HasFilters
+                    ? "Попробуйте изменить условия поиска или сбросить фильтры."
+                    : "Оформите первый заказ, чтобы увидеть его здесь.")
+            </p>
+            @if (Model.HasFilters)
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Сбросить фильтры</a>
+            }
+            else
+            {
+                <a asp-action="Create" class="btn btn-success">+ Оформить заказ</a>
+            }
+        </div>
+    }
+</div>

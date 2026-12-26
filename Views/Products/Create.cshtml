@@ -3,7 +3,7 @@
 
 <h1>Новый товар</h1>
 
-<form method="post" class="row g-3">
+<form method="post" enctype="multipart/form-data" class="row g-3">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <div class="col-md-6">
@@ -41,6 +41,16 @@
     <div class="col-12">
         <label asp-for="Description" class="form-label"></label>
         <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="ImageFiles" class="form-label"></label>
+        <input asp-for="ImageFiles" type="file" multiple
+               accept="image/jpeg,image/png,image/webp,image/gif" class="form-control" />
+        <div class="form-text">
+            Можно выбрать несколько файлов (JPEG, PNG, WebP, GIF) размером до 5 МБ каждый.
+            Первое изображение станет главным.
+        </div>
     </div>
 
     <div class="col-12">
